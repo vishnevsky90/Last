@@ -1,0 +1,280 @@
+﻿@using AwesomeNetwork.Models.Users
+@model AwesomeNetwork.ViewModels.Account.SearchViewModel
+
+@{
+    ViewData["Title"] = "Поиск пользователей";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fa fa-search"></i> Поиск пользователей</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-controller="AccountManager" asp-action="UserList" method="post" class="mb-4">
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control"
+                                   placeholder="Введите имя или фамилию..."
+                                   value="@Model.SearchQuery" />
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-search"></i> Найти
+                            </button>
+                            <a asp-controller="AccountManager" asp-action="UserList" class="btn btn-secondary">
+                                <i class="fa fa-times"></i> Сбросить
+                            </a>
+                        </div>
+                    </form>
+
+                    @if (Model.UserList != null && Model.UserList.Any())
+                    {
+                        <div class="user-list">
+                            @foreach (var user in Model.UserList)
+                            {
+                                <div class="user-item">
+                                    <div class="user-avatar">
+                                        @if (!string.IsNullOrEmpty(user.AvatarUrl))
+                                        {
+                                            <img src="@user.AvatarUrl" alt="Avatar" class="avatar-img" />
+                                        }
+                                        else
+                                        {
+                                            <div class="avatar-placeholder">
+                                                @(string.IsNullOrEmpty(user.FirstName) ? "?" : user.FirstName[0].ToString().ToUpper())
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="user-info">
+                                        <div class="user-name">
+                                            <a asp-controller="AccountManager" asp-action="Profile" asp-route-id="@user.Id">
+                                                @user.GetFullName()
+                                            </a>
+                                        </div>
+                                        <div class="user-status">
+                                            @if (!string.IsNullOrEmpty(user.Status))
+                                            {
+                                                <span class="status-text">«@user.Status»</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="status-text text-muted">Статус не указан</span>
+                                            }
+                                        </div>
+                                        <div class="user-about">
+                                            @if (!string.IsNullOrEmpty(user.About))
+                                            {
+                                                <span class="about-text">@user.About</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="about-text text-muted">Информация о себе не указана</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="user-actions">
+                                        @if (!user.IsFriendWithCurrent)
+                                        {
+                                            <form asp-controller="AccountManager" asp-action="AddFriend"
+                                                  asp-route-id="@user.Id" method="post">
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    <i class="fa fa-user-plus"></i> В друзья
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-secondary btn-sm" disabled>
+                                                <i class="fa fa-check"></i> Друг
+                                            </button>
+                                        }
+                                        <a asp-controller="AccountManager" asp-action="Profile"
+                                           asp-route-id="@user.Id" class="btn btn-primary btn-sm">
+                                            <i class="fa fa-eye"></i> Профиль
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mt-3 text-muted text-center">
+                            Найдено пользователей: @Model.UserList.Count
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fa fa-users" style="font-size: 48px; color: #ddd;"></i>
+                            <h5 class="mt-3">Поиск не дал результатов</h5>
+                            @if (!string.IsNullOrEmpty(Model.SearchQuery))
+                            {
+                                <p class="text-muted">По запросу «@Model.SearchQuery» ничего не найдено</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted">Начните поиск, чтобы найти друзей</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .user-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .user-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        transition: all 0.2s;
+        gap: 15px;
+    }
+
+        .user-item:hover {
+            background: #e9ecef;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+    .user-avatar {
+        flex-shrink: 0;
+    }
+
+    .avatar-img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #04AA6D, #028a5c);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .user-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .user-name {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+        .user-name a {
+            color: #333;
+            text-decoration: none;
+        }
+
+            .user-name a:hover {
+                color: #04AA6D;
+                text-decoration: underline;
+            }
+
+    .user-status {
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 2px;
+    }
+
+    .status-text {
+        font-style: italic;
+    }
+
+    .user-about {
+        font-size: 13px;
+        color: #666;
+    }
+
+    .about-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .user-actions {
+        flex-shrink: 0;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .text-muted {
+        color: #6c757d !important;
+    }
+
+    .btn-success {
+        background-color: #04AA6D;
+        border-color: #04AA6D;
+        color: white;
+    }
+
+        .btn-success:hover {
+            background-color: #028a5c;
+            border-color: #028a5c;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        color: white;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+
+    .btn-primary {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+
+    .btn-sm {
+        padding: 5px 12px;
+        font-size: 13px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .btn-sm i {
+            font-size: 13px;
+        }
+
+        .btn-sm:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+</style>

@@ -1,0 +1,110 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AwesomeNetwork</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="~/css/main-page.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/base-styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body class="background-main">
+    <header class="border-bottom header background-white">
+        <div class="container">
+            <div class="topnav">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <a asp-area="" asp-controller="AccountManager" asp-action="MyPage" class="logo-link">
+                        <img src="~/images/logo.png" alt="SocialNetwork" class="logo-img" />
+                    </a>
+                }
+                else
+                {
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="logo-link">
+                        <img src="~/images/logo.png" alt="SocialNetwork" class="logo-img" />
+                    </a>
+                }
+                <partial name="_SearchLayoutPartial" />
+
+                @using Microsoft.AspNetCore.Identity
+                @using AwesomeNetwork.Models.Users
+                @inject SignInManager<User> SignInManager
+                @inject UserManager<User> UserManager
+
+                <ul class="navbar-nav">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="AccountManager" asp-action="MyPage">
+                                <i class="fa fa-user"></i> Моя страница
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="AccountManager" asp-action="UserList">
+                                <i class="fa fa-users"></i> Поиск
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form class="form-inline" asp-controller="AccountManager" asp-action="Logout" method="post">
+                                <button type="submit" class="btn btn-link nav-link text-dark">
+                                    <i class="fa fa-sign-out"></i> Выйти
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="AccountManager" asp-action="Login">
+                                <i class="fa fa-sign-in"></i> Войти
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Register" asp-action="Register">
+                                <i class="fa fa-user-plus"></i> Регистрация
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </header>
+    <div class="container background-main">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2021 - AwesomeNetwork - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+
+<style>
+    .logo-link {
+        display: inline-block;
+        margin-right: 20px;
+        text-decoration: none;
+    }
+
+    .logo-img {
+        height: 40px;
+        width: auto;
+        vertical-align: middle;
+        transition: transform 0.2s ease;
+    }
+
+        .logo-img:hover {
+            transform: scale(1.05);
+        }
+</style>

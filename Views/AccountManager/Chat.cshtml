@@ -1,0 +1,125 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using AwesomeNetwork.Models.Users
+@model AwesomeNetwork.ViewModels.ChatViewModel
+
+@inject UserManager<User> UserManager
+
+@{
+    ViewData["Title"] = "Чат";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var currentUserId = UserManager.GetUserId(User);
+}
+
+<!-- 👇 ДОБАВИТЬ ТЕГ ДЛЯ АВТООБНОВЛЕНИЯ -->
+<meta http-equiv="refresh" content="5">
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h5>
+                        <i class="fa fa-comment"></i> Чат с @Model.ToWhom.GetFullName()
+                    </h5>
+                    <a asp-controller="AccountManager" asp-action="MyPage" class="btn btn-sm btn-secondary">
+                        <i class="fa fa-arrow-left"></i> Назад
+                    </a>
+                </div>
+                <div class="card-body chat-history">
+                    @if (Model.History.Any())
+                    {
+                        @foreach (var message in Model.History)
+                        {
+                            var isMyMessage = message.SenderId == currentUserId;
+                            <div class="message @(isMyMessage ? "message-right" : "message-left")">
+                                <div class="message-bubble @(isMyMessage ? "message-bubble-right" : "message-bubble-left")">
+                                    <div class="message-text">@message.Text</div>
+                                    <div class="message-meta">
+                                        <span class="message-sender">@(isMyMessage ? "Вы" : message.Sender.GetFullName())</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <p class="text-muted">Нет сообщений. Начните общение!</p>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer">
+                    <form asp-controller="AccountManager" asp-action="NewMessage" asp-route-id="@Model.ToWhom.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.ToWhom.Id" />
+                        <div class="input-group">
+                            <input type="text" name="NewMessage.Text" class="form-control" placeholder="Введите сообщение..." required />
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-send"></i> Отправить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .chat-history {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 15px;
+        background: #f8f9fa;
+        min-height: 200px;
+    }
+
+    .message {
+        display: flex;
+        margin-bottom: 10px;
+    }
+
+    .message-left {
+        justify-content: flex-start;
+    }
+
+    .message-right {
+        justify-content: flex-end;
+    }
+
+    .message-bubble {
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 15px;
+        word-wrap: break-word;
+    }
+
+    .message-bubble-left {
+        background: #e9ecef;
+        border-bottom-left-radius: 5px;
+    }
+
+    .message-bubble-right {
+        background: #04AA6D;
+        color: white;
+        border-bottom-right-radius: 5px;
+    }
+
+    .message-text {
+        font-size: 14px;
+    }
+
+    .message-meta {
+        font-size: 11px;
+        opacity: 0.8;
+        margin-top: 3px;
+    }
+
+    .message-bubble-right .message-meta {
+        color: #e9ecef;
+    }
+
+    .message-bubble-left .message-meta {
+        color: #6c757d;
+    }
+</style>

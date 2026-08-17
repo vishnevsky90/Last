@@ -1,0 +1,309 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using AwesomeNetwork.Models.Users
+@model AwesomeNetwork.ViewModels.UserViewModel
+
+@inject UserManager<User> UserManager
+
+@{
+    ViewData["Title"] = "Профиль пользователя";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var currentUserId = UserManager.GetUserId(User);
+    var user = Model.User;
+    var isOwnProfile = User.Identity.IsAuthenticated && currentUserId == user.Id;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    @if (!string.IsNullOrEmpty(user.AvatarUrl))
+                    {
+                        <img src="@user.AvatarUrl" alt="Avatar" style="
+                                width: 150px;
+                                height: 150px;
+                                border-radius: 50%;
+                                object-fit: cover;
+                                margin-bottom: 10px;
+                            " />
+                    }
+                    else
+                    {
+                        <div class="avatar-placeholder" style="
+                                width: 150px;
+                                height: 150px;
+                                background: #04AA6D;
+                                border-radius: 50%;
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                                font-size: 48px;
+                                color: white;
+                                margin-bottom: 10px;
+                            ">
+                            @(string.IsNullOrEmpty(user.FirstName) ? "?" : user.FirstName[0].ToString().ToUpper())
+                        </div>
+                    }
+
+                    <h4>@user.FirstName @user.LastName</h4>
+                    <p class="text-muted">@@@user.UserName</p>
+
+                    @if (!string.IsNullOrEmpty(user.Status))
+                    {
+                        <p class="text-muted" style="font-style: italic; font-size: 14px;">
+                            «@user.Status»
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-muted" style="font-style: italic; font-size: 14px; color: #999;">
+                            Статус не указан
+                        </p>
+                    }
+
+                    @if (isOwnProfile)
+                    {
+                        <a asp-controller="AccountManager" asp-action="Edit" class="btn btn-outline-primary btn-sm mt-2">
+                            <i class="fa fa-edit"></i> Редактировать профиль
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Информация о пользователе</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">
+                            <label>Имя</label>
+                        </dt>
+                        <dd class="col-sm-8">
+                            @user.FirstName
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            <label>Фамилия</label>
+                        </dt>
+                        <dd class="col-sm-8">
+                            @user.LastName
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            <label>Отчество</label>
+                        </dt>
+                        <dd class="col-sm-8">
+                            @(string.IsNullOrEmpty(user.MiddleName) ? "—" : user.MiddleName)
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            <label>Email</label>
+                        </dt>
+                        <dd class="col-sm-8">
+                            @user.Email
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            <label>Логин</label>
+                        </dt>
+                        <dd class="col-sm-8">
+                            @user.UserName
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            <label>Дата рождения</label>
+                        </dt>
+                        <dd class="col-sm-8">
+                            @user.BirthDate.ToString("dd MMMM yyyy")
+                            <span class="text-muted">(@CalculateAge(user.BirthDate) лет)</span>
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            <label>О себе</label>
+                        </dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(user.About))
+                            {
+                                @user.About
+                            }
+                            else
+                            {
+                                <span class="text-muted">Информация о себе не указана</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5><i class="fa fa-users"></i> Список друзей</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Friends.Any())
+                    {
+                        <div class="friends-grid">
+                            @foreach (var friend in Model.Friends)
+                            {
+                                <div class="friend-card">
+                                    <div class="mrgn center-align">
+                                        @if (!string.IsNullOrEmpty(friend.AvatarUrl))
+                                        {
+                                            <img src="@friend.AvatarUrl" alt="Avatar" class="ava" />
+                                        }
+                                        else
+                                        {
+                                            <div class="ava-placeholder">
+                                                @(string.IsNullOrEmpty(friend.FirstName) ? "?" : friend.FirstName[0].ToString().ToUpper())
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="mrgn center-align friend-name">
+                                        <a asp-controller="AccountManager" asp-action="Profile" asp-route-id="@friend.Id">
+                                            @friend.GetFullName()
+                                        </a>
+                                    </div>
+                                    @if (isOwnProfile)
+                                    {
+                                        <div class="mrgn center-align">
+                                            <form asp-controller="AccountManager" asp-action="DeleteFriend" asp-route-id="@friend.Id" method="post" style="display:inline;">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fa fa-user-times"></i> Удалить
+                                                </button>
+                                            </form>
+                                            <form asp-controller="AccountManager" asp-action="Chat" asp-route-id="@friend.Id" method="post" style="display:inline;">
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    <i class="fa fa-comment"></i> Чат
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-3">
+                            <p class="text-muted">У вас пока нет друзей</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private int CalculateAge(DateTime birthDate)
+    {
+        var today = DateTime.Today;
+        var age = today.Year - birthDate.Year;
+        if (birthDate.Date > today.AddYears(-age)) age--;
+        return age;
+    }
+}
+
+<style>
+    .avatar-placeholder {
+        transition: all 0.3s ease;
+    }
+
+        .avatar-placeholder:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(4, 170, 109, 0.3);
+        }
+
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border: none;
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        background: white;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    dt {
+        font-weight: 600;
+        color: #555;
+    }
+
+    .friends-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 15px;
+    }
+
+    .friend-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .friend-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+    .center-align {
+        align-content: center;
+        text-align: center;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .ava {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        max-width: 100%;
+    }
+
+    .ava-placeholder {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #04AA6D;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: bold;
+        margin: 0 auto;
+    }
+
+    .mrgn {
+        margin-bottom: 10px;
+    }
+
+    .friend-name a {
+        color: #333;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+        .friend-name a:hover {
+            color: #04AA6D;
+            text-decoration: underline;
+        }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        color: white;
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+</style>
